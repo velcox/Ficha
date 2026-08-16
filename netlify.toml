@@ -1,7 +1,6 @@
 [build]
-  base = "artifacts/mockup-sandbox"
   command = "pnpm build"
-  publish = "dist"
+  publish = "artifacts/mockup-sandbox/dist"
 
 [[redirects]]
   from = "/*"
