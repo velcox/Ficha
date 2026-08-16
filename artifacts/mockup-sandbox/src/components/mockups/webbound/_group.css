@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+.wb-sheet {
+  --ink: #e9e4ed;
+  --muted: #9c96a8;
+  --line: rgba(226, 216, 233, .18);
+  --panel: rgba(19, 18, 27, .86);
+  --panel-2: rgba(27, 24, 37, .92);
+  --pink: #e95a9d;
+  --violet: #9a7bff;
+  --cyan: #75d9da;
+  color: var(--ink);
+  background: #08080d;
+  font-family: "Space Mono", monospace;
+  min-height: 100dvh;
+}
+.wb-sheet * { box-sizing: border-box; }
+.wb-sheet::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.11; background:repeating-linear-gradient(0deg,transparent 0 3px,#cdbbdc 4px,#cdbbdc 5px); mix-blend-mode:screen; z-index:20; }
+.wb-grid { max-width: 1440px; margin:auto; padding: 28px clamp(16px, 3vw, 46px) 70px; position:relative; }
+.wb-grid::after { content:""; position:fixed; inset:0; pointer-events:none; background: radial-gradient(ellipse at 86% 12%,rgba(126,76,181,.18),transparent 32%), radial-gradient(ellipse at 14% 88%,rgba(42,125,148,.1),transparent 28%); }
+.wb-header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; padding-bottom:25px; border-bottom:1px solid var(--line); position:relative; }
+.wb-header h1 { font:800 clamp(42px, 8vw, 96px)/.8 "Barlow Condensed",sans-serif; letter-spacing:-.045em; margin:0; text-transform:uppercase; text-shadow:3px 0 var(--pink),-2px 0 var(--cyan); }
+.wb-kicker { color:var(--pink); font-size:10px; letter-spacing:.25em; margin-bottom:11px; }
+.wb-status { border:1px solid var(--pink); color:var(--pink); font-size:10px; padding:9px 12px; letter-spacing:.12em; white-space:nowrap; }
+.wb-status i { display:inline-block; width:6px;height:6px;background:var(--pink); margin-right:8px; box-shadow:0 0 12px var(--pink); }
+.wb-nav { display:flex; gap:7px; overflow:auto; padding:13px 0 3px; position:sticky; top:0; z-index:10; background:rgba(8,8,13,.9); backdrop-filter:blur(8px); }
+.wb-nav button { background:transparent; color:var(--muted); border:1px solid var(--line); padding:8px 12px; font:10px "Space Mono"; letter-spacing:.1em; cursor:pointer; white-space:nowrap; }
+.wb-nav button:hover,.wb-nav button:focus { color:var(--ink); border-color:var(--pink); }
+.wb-section { scroll-margin-top:62px; margin-top:22px; border:1px solid var(--line); background:var(--panel); position:relative; overflow:hidden; }
+.wb-section::before { content:""; position:absolute; left:0; top:0; width:30%; height:1px; background:var(--pink); }
+.wb-section > header { display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px; border-bottom:1px solid var(--line); }
+.wb-section h2 { margin:0; font:700 20px "Barlow Condensed"; letter-spacing:.07em; text-transform:uppercase; }
+.wb-section h2 span { color:var(--pink); font:10px "Space Mono"; margin-right:10px; vertical-align:middle; }
+.wb-section > header small { color:var(--muted); font-size:9px; }
+.wb-body { padding:18px; }
+.wb-grid-2 { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+.wb-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.wb-grid-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+.wb-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.wb-field label { color:var(--muted); text-transform:uppercase; font-size:9px; letter-spacing:.12em; }
+.wb-field input,.wb-field textarea,.wb-field select { width:100%; border:1px solid var(--line); background:rgba(5,5,9,.62); color:var(--ink); outline:none; border-radius:0; padding:10px 11px; font:12px "Space Mono"; transition:border-color .18s,background .18s,transform .18s; }
+.wb-field textarea { min-height:72px; resize:vertical; line-height:1.45; }
+.wb-field input:focus,.wb-field textarea:focus,.wb-field select:focus { border-color:var(--cyan); background:rgba(117,217,218,.06); transform:translateX(2px); }
+.wb-tall textarea { min-height:122px; }
+.wb-metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.wb-metric { background:var(--panel-2); border:1px solid var(--line); padding:12px; position:relative; }
+.wb-metric strong { display:block; font:700 30px "Barlow Condensed"; color:var(--cyan); line-height:1; margin-top:6px; }
+.wb-metric label { font-size:9px; color:var(--muted); letter-spacing:.1em; }
+.wb-metric em { color:var(--pink); font-size:9px; font-style:normal; display:block; margin-top:5px; }
+.wb-attr { background:rgba(154,123,255,.08); border:1px solid rgba(154,123,255,.35); padding:11px; }
+.wb-attr input { font:700 24px "Barlow Condensed"; padding:4px 6px; color:var(--ink); }
+.wb-attr .mod { color:var(--pink); font:700 18px "Barlow Condensed"; margin-top:7px; }
+.wb-table { width:100%; border-collapse:collapse; }
+.wb-table th,.wb-table td { border-bottom:1px solid var(--line); padding:9px 7px; text-align:left; font-size:10px; }
+.wb-table th { color:var(--muted); font-size:9px; text-transform:uppercase; letter-spacing:.1em; }
+.wb-table input { width:68px; border:1px solid var(--line); background:#09090e; color:var(--ink); padding:7px; font:12px "Space Mono"; }
+.wb-conditions { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+.wb-check { display:flex; gap:7px; align-items:center; border:1px solid var(--line); padding:10px; color:var(--muted); font-size:10px; cursor:pointer; }
+.wb-check input { accent-color:var(--pink); }
+.wb-add { background:transparent; color:var(--cyan); border:1px solid rgba(117,217,218,.5); padding:9px 11px; font:10px "Space Mono"; cursor:pointer; }
+.wb-add:hover { background:rgba(117,217,218,.1); }
+.wb-list { display:grid; gap:9px; }
+.wb-row { display:grid; grid-template-columns:1fr 150px 32px; gap:8px; }
+.wb-row button { border:1px solid var(--line); background:transparent; color:var(--pink); cursor:pointer; }
+.wb-footer { color:var(--muted); font-size:9px; letter-spacing:.12em; padding-top:26px; display:flex; justify-content:space-between; }
+@media (max-width: 760px) {
+ .wb-grid { padding:16px 12px 40px; } .wb-header { align-items:flex-start; flex-direction:column; }
+ .wb-grid-2,.wb-grid-3 { grid-template-columns:1fr; } .wb-grid-6 { grid-template-columns:repeat(3,1fr); }
+ .wb-metrics { grid-template-columns:repeat(2,1fr); } .wb-conditions { grid-template-columns:repeat(2,1fr); }
+ .wb-body { padding:13px; } .wb-section > header { padding:13px; } .wb-row { grid-template-columns:1fr 90px 30px; }
+}

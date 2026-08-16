@@ -1,0 +1,41 @@
+import { useMemo, useState, type ReactNode } from "react";
+import "./_group.css";
+
+type Field = string | number;
+type Fields = Record<string, Field>;
+const attrs = ["FOR","AGI","VIG","INT","INS","PRE"];
+const skills = ["Acrobacia","Atletismo","Combate","Pontaria","Furtividade","Tecnologia","Investigação","Medicina","Conhecimento","Percepção","Sobrevivência","Sentido de perigo","Empatia","Influência","Intimidação","Vontade","Dimensional","Prestidigitação"];
+const mod = (v: number) => ({1:-1,2:0,3:1,4:2,5:3,6:4}[Math.max(1,Math.min(6,v))] ?? 0);
+
+function TextField({label, name, value, onChange, area=false}: {label:string;name:string;value:Field;onChange:(n:string,v:string)=>void;area?:boolean}) {
+  return <div className="wb-field"><label htmlFor={name}>{label}</label>{area ? <textarea id={name} value={value} onChange={e=>onChange(name,e.target.value)} /> : <input id={name} value={value} onChange={e=>onChange(name,e.target.value)} />}</div>;
+}
+function Section({id, index, title, children, note}: {id:string;index:string;title:string;children:ReactNode;note?:string}) {
+  return <section id={id} className="wb-section"><header><h2><span>{index}</span>{title}</h2>{note&&<small>{note}</small>}</header><div className="wb-body">{children}</div></section>;
+}
+
+export function CharacterSheet() {
+  const [f,setF] = useState<Fields>({name:"",player:"",universe:"Terra-?",degree:1,origin:"",archetype:"",age:"",appearance:"",personality:"",protects:"",before:"",firstSave:"",fear:"",promise:"",secret:"",horizon:"",motivation:"",complication:"",pv:0,en:0,def:0,initiative:0,mobility:0,physical:0,mental:0,social:0,load:0,recovery:0,responsibility:0,credits:0,evolution:0});
+  const [a,setA] = useState<Record<string,number>>({FOR:2,AGI:3,VIG:3,INT:2,INS:2,PRE:2});
+  const [skillsState,setSkills] = useState<Record<string,number>>({});
+  const [conditions,setConditions] = useState<Record<string,boolean>>({});
+  const [rows,setRows] = useState([{name:"",note:""}]);
+  const set = (n:string,v:string) => setF(x=>({...x,[n]:v}));
+  const degree = Number(f.degree)||0;
+  const derived = useMemo(()=>({pv:12+a.VIG*2+degree*2,en:6+a.INS+degree*2,def:10+a.AGI,initiative:a.AGI+a.INS,mobility:6+a.AGI,physical:10+a.VIG,mental:10+a.INS,social:10+a.PRE,load:5+a.FOR,recovery:1+a.VIG}),[a,degree]);
+  const jump = (id:string) => document.getElementById(id)?.scrollIntoView({behavior:"smooth"});
+  return <main className="wb-sheet"><div className="wb-grid">
+    <header className="wb-header"><div><div className="wb-kicker">WEBBOUND // REALITY INDEX 000</div><h1>Character<br/>Sheet</h1></div><div style={{display:"flex",alignItems:"center",gap:18}}><img src="/__mockup/images/webbound-identity.jpg" alt="WEBBOUND identity signal" style={{width:46,height:62,objectFit:"cover",opacity:.72,border:"1px solid rgba(233,90,157,.5)"}}/><div className="wb-status"><i/>SIGNAL STABLE / LOCAL SAVE</div></div></header>
+    <nav className="wb-nav">{[["identity","01 identidade"],["attributes","02 atributos"],["resources","03 núcleo"],["skills","04 perícias"],["loadout","05 carga"],["story","06 registro"]].map(([id,t])=><button key={id} onClick={()=>jump(id)}>{t}</button>)}</nav>
+    <Section id="identity" index="01" title="Identidade" note="PREENCHA O NÓ DE ORIGEM"><div className="wb-grid-3">
+      {["name","player","universe","degree","origin","archetype","age"].map(n=><TextField key={n} name={n} value={f[n]??""} onChange={set} label={{name:"Nome / codinome",player:"Jogador",universe:"Universo",degree:"Grau",origin:"Origem",archetype:"Arquétipo",age:"Idade"}[n]!}/>)}
+    </div><div className="wb-grid-3" style={{marginTop:14}}>{[["appearance","Aparência"],["personality","Personalidade"],["protects","O que protege"],["before","Antes da máscara"],["firstSave","Primeiro salvamento"],["fear","Medo"],["promise","Promessa"],["secret","Segredo"],["horizon","Horizonte"],["motivation","Motivação"],["complication","Complicação"]].map(([n,l])=><TextField key={n} name={n} value={f[n]??""} onChange={set} label={l} area/>)}</div><div className="wb-grid-3" style={{marginTop:14}}>{[1,2,3].map(i=><TextField key={i} name={`bond${i}`} value={f[`bond${i}`]??""} onChange={set} label={`Vínculo ${String(i).padStart(2,"0")}`} area/>)}</div></Section>
+    <Section id="attributes" index="02" title="Atributos" note="MODIFICADOR: 1 −1 · 2 0 · 3 +1 · 4 +2 · 5 +3 · 6 +4"><div className="wb-grid-6">{attrs.map(n=><div className="wb-attr" key={n}><label>{n}</label><input aria-label={`Valor ${n}`} type="number" min="1" max="6" value={a[n]} onChange={e=>setA(x=>({...x,[n]:Number(e.target.value)||0}))}/><div className="mod">{mod(a[n])>=0?"+":""}{mod(a[n])} MOD</div></div>)}</div></Section>
+    <Section id="resources" index="03" title="Núcleo de sobrevivência" note="VALORES DERIVADOS EM TEMPO REAL"><div className="wb-metrics">{Object.entries(derived).map(([n,v])=><div className="wb-metric" key={n}><label>{{pv:"Pontos de vida",en:"Energia",def:"Defesa",initiative:"Iniciativa",mobility:"Mobilidade",physical:"Resistência física",mental:"Resistência mental",social:"Resistência social",load:"Carga",recovery:"Recuperação"}[n]}</label><strong>{v}</strong><em>auto / editável em jogo</em></div>)}</div><div className="wb-grid-3" style={{marginTop:14}}>{[["responsibility","Pontos de responsabilidade"],["credits","Créditos"],["evolution","Pontos de evolução"]].map(([n,l])=><TextField key={n} name={n} value={f[n]??0} onChange={set} label={l}/>)}</div></Section>
+    <Section id="skills" index="04" title="Perícias" note="TREINO, INSTINTO E IMPROVISO"><table className="wb-table"><thead><tr><th>Perícia</th><th>Grau / bônus</th><th>Nota rápida</th></tr></thead><tbody>{skills.map(s=><tr key={s}><td>{s}</td><td><input type="number" aria-label={`Valor de ${s}`} value={skillsState[s]??0} onChange={e=>setSkills(x=>({...x,[s]:Number(e.target.value)||0}))}/></td><td><input aria-label={`Nota de ${s}`} placeholder="—" /></td></tr>)}</tbody></table></Section>
+    <Section id="loadout" index="05" title="Carga de herói" note="PODERES · TÉCNICAS · EQUIPAMENTOS"><div className="wb-list">{rows.map((r,i)=><div className="wb-row" key={i}><input aria-label="Nome do item" placeholder={i===0?"Poder, técnica ou equipamento":"Adicionar entrada"} value={r.name} onChange={e=>setRows(x=>x.map((z,j)=>j===i?{...z,name:e.target.value}:z))}/><input aria-label="Custo ou observação" placeholder="custo / observação" value={r.note} onChange={e=>setRows(x=>x.map((z,j)=>j===i?{...z,note:e.target.value}:z))}/><button aria-label="Remover entrada" onClick={()=>setRows(x=>x.filter((_,j)=>j!==i))}>×</button></div>)}<button className="wb-add" onClick={()=>setRows(x=>[...x,{name:"",note:""}])}>+ ADICIONAR REGISTRO</button></div><div style={{marginTop:18}}><div className="wb-field"><label>Ferimentos</label><textarea aria-label="Ferimentos" placeholder="Descreva ferimentos, condições persistentes e marcas da travessia."/></div></div></Section>
+    <Section id="conditions" index="05A" title="Condições" note="MARQUE O QUE ESTÁ ATIVO"><div className="wb-conditions">{["Abalado","Exausto","Ferido","Imobilizado","Desorientado","Exposto","Marcado","Conectado","Em dívida","Instável"].map(c=><label className="wb-check" key={c}><input type="checkbox" checked={!!conditions[c]} onChange={e=>setConditions(x=>({...x,[c]:e.target.checked}))}/>{c}</label>)}</div></Section>
+    <Section id="story" index="06" title="Registro de sessão" note="A REALIDADE GUARDA CONSEQUÊNCIAS"><div className="wb-grid-2"><TextField name="session" value={f.session??""} onChange={set} label="Anotações de sessão" area/><TextField name="history" value={f.history??""} onChange={set} label="História / consequências" area/></div><div className="wb-field wb-tall" style={{marginTop:14}}><label htmlFor="free">Linha de transmissão</label><textarea id="free" placeholder="O que mudou depois do último salto? Quem ficou para trás?"/></div></Section>
+    <footer className="wb-footer"><span>WEBBOUND / REALITIES ARE FRAGILE</span><span>LOCAL NODE // AUTO-CALCULATED</span></footer>
+  </div></main>;
+}
