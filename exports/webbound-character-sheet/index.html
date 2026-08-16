@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WEBBOUND // Character Sheet</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+    :root {
+      --ink:#e9e4ed; --muted:#9c96a8; --line:rgba(226,216,233,.18);
+      --panel:rgba(19,18,27,.88); --panel-2:rgba(27,24,37,.94);
+      --pink:#e95a9d; --violet:#9a7bff; --cyan:#75d9da; --bg:#08080d;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:"Space Mono",monospace; }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.1; z-index:30;
+      background:repeating-linear-gradient(0deg,transparent 0 3px,#cdbbdc 4px,#cdbbdc 5px); mix-blend-mode:screen; }
+    body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+      background:radial-gradient(ellipse at 86% 12%,rgba(126,76,181,.2),transparent 32%),radial-gradient(ellipse at 14% 88%,rgba(42,125,148,.12),transparent 28%); }
+    .sheet { max-width:1440px; margin:auto; padding:28px clamp(16px,3vw,46px) 70px; position:relative; }
+    .sheet::after { content:""; position:absolute; right:2%; top:420px; width:240px; height:240px; opacity:.09; pointer-events:none;
+      background:radial-gradient(circle,transparent 0 24px,var(--cyan) 25px 26px,transparent 27px 48px,var(--pink) 49px 50px,transparent 51px 72px,var(--violet) 73px 74px,transparent 75px 100%); border-radius:50%; }
+    .header { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; padding-bottom:25px; border-bottom:1px solid var(--line); }
+    .kicker { color:var(--pink); font-size:10px; letter-spacing:.25em; margin-bottom:11px; }
+    h1 { margin:0; font:800 clamp(48px,8vw,96px)/.8 "Barlow Condensed",sans-serif; letter-spacing:-.045em; text-transform:uppercase; text-shadow:3px 0 var(--pink),-2px 0 var(--cyan); }
+    .header-tools { display:flex; align-items:center; gap:18px; }
+    .logo { width:46px; height:62px; object-fit:cover; opacity:.78; border:1px solid rgba(233,90,157,.5); }
+    .status { border:1px solid var(--pink); color:var(--pink); font-size:10px; padding:9px 12px; letter-spacing:.12em; white-space:nowrap; }
+    .status i { display:inline-block; width:6px; height:6px; background:var(--pink); margin-right:8px; box-shadow:0 0 12px var(--pink); }
+    .actions { display:flex; gap:8px; margin-top:14px; justify-content:flex-end; }
+    button, select { font-family:"Space Mono",monospace; }
+    button { cursor:pointer; }
+    .action { color:var(--cyan); background:transparent; border:1px solid rgba(117,217,218,.5); padding:8px 11px; font-size:10px; letter-spacing:.08em; }
+    .action:hover { background:rgba(117,217,218,.12); }
+    .nav { display:flex; gap:7px; overflow:auto; padding:13px 0 3px; position:sticky; top:0; z-index:20; background:rgba(8,8,13,.92); backdrop-filter:blur(8px); }
+    .nav button { background:transparent; color:var(--muted); border:1px solid var(--line); padding:8px 12px; font-size:10px; letter-spacing:.1em; white-space:nowrap; }
+    .nav button:hover,.nav button:focus { color:var(--ink); border-color:var(--pink); }
+    section { scroll-margin-top:62px; margin-top:22px; border:1px solid var(--line); background:var(--panel); position:relative; overflow:hidden; }
+    section::before { content:""; position:absolute; left:0; top:0; width:30%; height:1px; background:var(--pink); }
+    section > header { display:flex; align-items:center; justify-content:space-between; padding:16px 18px 12px; border-bottom:1px solid var(--line); }
+    h2 { margin:0; font:700 20px "Barlow Condensed",sans-serif; letter-spacing:.07em; text-transform:uppercase; }
+    h2 span { color:var(--pink); font:10px "Space Mono",monospace; margin-right:10px; vertical-align:middle; }
+    section > header small { color:var(--muted); font-size:9px; }
+    .body { padding:18px; }
+    .grid-2 { display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .grid-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field label, .metric label, th { color:var(--muted); text-transform:uppercase; font-size:9px; letter-spacing:.12em; }
+    input, textarea, select { width:100%; border:1px solid var(--line); background:rgba(5,5,9,.64); color:var(--ink); outline:none; border-radius:0; padding:10px 11px; font:12px "Space Mono",monospace; transition:border-color .18s,background .18s,transform .18s; }
+    textarea { min-height:72px; resize:vertical; line-height:1.45; }
+    input:focus, textarea:focus, select:focus { border-color:var(--cyan); background:rgba(117,217,218,.06); transform:translateX(2px); }
+    .attr { background:rgba(154,123,255,.08); border:1px solid rgba(154,123,255,.35); padding:11px; }
+    .attr input { font:700 24px "Barlow Condensed",sans-serif; padding:4px 6px; }
+    .mod { color:var(--pink); font:700 18px "Barlow Condensed",sans-serif; margin-top:7px; }
+    .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .metric { background:var(--panel-2); border:1px solid var(--line); padding:12px; position:relative; }
+    .metric strong { display:block; font:700 30px "Barlow Condensed",sans-serif; color:var(--cyan); line-height:1; margin-top:6px; }
+    .metric em { color:var(--pink); font-size:9px; font-style:normal; display:block; margin-top:5px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:620px; }
+    th, td { border-bottom:1px solid var(--line); padding:9px 7px; text-align:left; font-size:10px; }
+    th { font-size:9px; }
+    td input { width:82px; padding:7px; }
+    .list { display:grid; gap:9px; }
+    .row { display:grid; grid-template-columns:140px 1fr 150px 32px; gap:8px; }
+    .row button { border:1px solid var(--line); background:transparent; color:var(--pink); font-size:18px; }
+    .check-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .check { display:flex; gap:7px; align-items:center; border:1px solid var(--line); padding:10px; color:var(--muted); font-size:10px; cursor:pointer; }
+    .check input { width:auto; accent-color:var(--pink); }
+    .subhead { color:var(--cyan); font-size:10px; letter-spacing:.12em; margin:18px 0 9px; text-transform:uppercase; }
+    .footer { color:var(--muted); font-size:9px; letter-spacing:.12em; padding-top:26px; display:flex; justify-content:space-between; }
+    .help { color:var(--muted); font-size:9px; line-height:1.6; margin:10px 0 0; }
+    @media (max-width:760px) {
+      .sheet { padding:16px 12px 40px; } .header { align-items:flex-start; flex-direction:column; }
+      .header-tools { width:100%; justify-content:space-between; } .grid-2,.grid-3 { grid-template-columns:1fr; }
+      .grid-6 { grid-template-columns:repeat(3,1fr); } .metrics { grid-template-columns:repeat(2,1fr); }
+      .check-grid { grid-template-columns:repeat(2,1fr); } .body { padding:13px; } section > header { padding:13px; }
+      .row { grid-template-columns:110px 1fr 90px 30px; } .footer { flex-direction:column; gap:7px; }
+    }
+    @media print {
+      body { background:#fff; color:#111; } body::before, body::after, .sheet::after, .actions, .nav { display:none; }
+      .sheet { max-width:none; padding:0; } section { break-inside:avoid; background:#fff; border-color:#999; }
+      input,textarea,select { color:#111; background:#fff; border-color:#aaa; } .header { padding-top:0; } .status { color:#111; border-color:#111; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="header">
+      <div><div class="kicker">WEBBOUND // REALITY INDEX 000</div><h1>Character<br>Sheet</h1></div>
+      <div class="header-tools">
+        <img class="logo" src="webbound-identity.jpg" alt="Identidade visual WEBBOUND">
+        <div class="status"><i></i><span id="save-status">SIGNAL STABLE / LOCAL SAVE</span></div>
+      </div>
+    </header>
+    <div class="actions">
+      <button class="action" id="save">SALVAR AGORA</button>
+      <button class="action" id="clear">LIMPAR FICHA</button>
+      <button class="action" id="print">IMPRIMIR / PDF</button>
+    </div>
+    <nav class="nav">
+      <button data-jump="identity">01 identidade</button><button data-jump="attributes">02 atributos</button>
+      <button data-jump="resources">03 núcleo</button><button data-jump="skills">04 perícias</button>
+      <button data-jump="loadout">05 carga</button><button data-jump="story">06 registro</button>
+    </nav>
+
+    <section id="identity">
+      <header><h2><span>01</span>Identidade</h2><small>PREENCHA O NÓ DE ORIGEM</small></header>
+      <div class="body">
+        <div class="grid-3">
+          <div class="field"><label>Nome / codinome</label><input data-key="name"></div>
+          <div class="field"><label>Jogador</label><input data-key="player"></div>
+          <div class="field"><label>Universo</label><input data-key="universe" value="Terra-?"></div>
+          <div class="field"><label>Grau</label><input data-key="degree" type="number" min="1" value="1"></div>
+          <div class="field"><label>Origem</label><input data-key="origin"></div>
+          <div class="field"><label>Arquétipo</label><input data-key="archetype"></div>
+          <div class="field"><label>Idade</label><input data-key="age"></div>
+        </div>
+        <div class="grid-3" style="margin-top:14px">
+          <div class="field"><label>Aparência</label><textarea data-key="appearance"></textarea></div>
+          <div class="field"><label>Personalidade</label><textarea data-key="personality"></textarea></div>
+          <div class="field"><label>O que protege</label><textarea data-key="protects"></textarea></div>
+          <div class="field"><label>Antes da máscara</label><textarea data-key="before"></textarea></div>
+          <div class="field"><label>Primeiro salvamento</label><textarea data-key="firstSave"></textarea></div>
+          <div class="field"><label>Medo</label><textarea data-key="fear"></textarea></div>
+          <div class="field"><label>Promessa</label><textarea data-key="promise"></textarea></div>
+          <div class="field"><label>Segredo</label><textarea data-key="secret"></textarea></div>
+          <div class="field"><label>Horizonte</label><textarea data-key="horizon"></textarea></div>
+          <div class="field"><label>Motivação</label><textarea data-key="motivation"></textarea></div>
+          <div class="field"><label>Complicação</label><textarea data-key="complication"></textarea></div>
+        </div>
+        <div class="grid-3" style="margin-top:14px">
+          <div class="field"><label>Vínculo 01</label><textarea data-key="bond1"></textarea></div>
+          <div class="field"><label>Vínculo 02</label><textarea data-key="bond2"></textarea></div>
+          <div class="field"><label>Vínculo 03</label><textarea data-key="bond3"></textarea></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="attributes">
+      <header><h2><span>02</span>Atributos</h2><small>1 −1 · 2 0 · 3 +1 · 4 +2 · 5 +3 · 6 +4</small></header>
+      <div class="body"><div class="grid-6">
+        <div class="attr"><label>FOR</label><input data-attr="FOR" type="number" min="1" max="6" value="2"><div class="mod" data-mod="FOR">+0 MOD</div></div>
+        <div class="attr"><label>AGI</label><input data-attr="AGI" type="number" min="1" max="6" value="3"><div class="mod" data-mod="AGI">+1 MOD</div></div>
+        <div class="attr"><label>VIG</label><input data-attr="VIG" type="number" min="1" max="6" value="3"><div class="mod" data-mod="VIG">+1 MOD</div></div>
+        <div class="attr"><label>INT</label><input data-attr="INT" type="number" min="1" max="6" value="2"><div class="mod" data-mod="INT">+0 MOD</div></div>
+        <div class="attr"><label>INS</label><input data-attr="INS" type="number" min="1" max="6" value="2"><div class="mod" data-mod="INS">+0 MOD</div></div>
+        <div class="attr"><label>PRE</label><input data-attr="PRE" type="number" min="1" max="6" value="2"><div class="mod" data-mod="PRE">+0 MOD</div></div>
+      </div></div>
+    </section>
+
+    <section id="resources">
+      <header><h2><span>03</span>Núcleo de sobrevivência</h2><small>VALORES DERIVADOS EM TEMPO REAL</small></header>
+      <div class="body"><div class="metrics">
+        <div class="metric"><label>Pontos de vida</label><strong data-derived="pv">20</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Energia</label><strong data-derived="en">10</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Defesa</label><strong data-derived="def">13</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Iniciativa</label><strong data-derived="initiative">5</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Mobilidade</label><strong data-derived="mobility">9</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Resistência física</label><strong data-derived="physical">13</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Resistência mental</label><strong data-derived="mental">12</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Resistência social</label><strong data-derived="social">12</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Carga</label><strong data-derived="load">7</strong><em>auto / editável em jogo</em></div>
+        <div class="metric"><label>Recuperação</label><strong data-derived="recovery">4</strong><em>auto / editável em jogo</em></div>
+      </div><div class="grid-3" style="margin-top:14px">
+        <div class="field"><label>Pontos de responsabilidade</label><input data-key="responsibility" type="number" value="3"></div>
+        <div class="field"><label>Créditos</label><input data-key="credits" type="number" value="8"></div>
+        <div class="field"><label>Pontos de evolução</label><input data-key="evolution" type="number" value="0"></div>
+      </div><p class="help">Os valores derivados acompanham os atributos e o Grau automaticamente. PV e EN podem ser anotados à parte durante a sessão.</p></div>
+    </section>
+
+    <section id="skills">
+      <header><h2><span>04</span>Perícias</h2><small>TREINO, INSTINTO E IMPROVISO</small></header>
+      <div class="body"><div class="table-wrap"><table><thead><tr><th>Perícia</th><th>Grau</th><th>Bônus total</th><th>Nota rápida</th></tr></thead><tbody id="skills-body"></tbody></table></div></div>
+    </section>
+
+    <section id="loadout">
+      <header><h2><span>05</span>Carga de herói</h2><small>PODERES · TÉCNICAS · EQUIPAMENTOS</small></header>
+      <div class="body">
+        <div class="subhead">Poderes, técnicas e equipamentos</div>
+        <div class="list" id="loadout-list"></div>
+        <button class="action" id="add-row" style="margin-top:10px">+ ADICIONAR REGISTRO</button>
+        <div class="grid-2" style="margin-top:18px">
+          <div class="field"><label>Ferimentos</label><textarea data-key="injuries" style="min-height:122px"></textarea></div>
+          <div class="field"><label>Condições persistentes / marcas da travessia</label><textarea data-key="marks" style="min-height:122px"></textarea></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="conditions">
+      <header><h2><span>05A</span>Condições</h2><small>MARQUE O QUE ESTÁ ATIVO</small></header>
+      <div class="body"><div class="check-grid" id="conditions-grid"></div></div>
+    </section>
+
+    <section id="story">
+      <header><h2><span>06</span>Registro de sessão</h2><small>A REALIDADE GUARDA CONSEQUÊNCIAS</small></header>
+      <div class="body"><div class="grid-2">
+        <div class="field"><label>Anotações de sessão</label><textarea data-key="session" style="min-height:160px"></textarea></div>
+        <div class="field"><label>História / consequências</label><textarea data-key="history" style="min-height:160px"></textarea></div>
+      </div><div class="field" style="margin-top:14px"><label>Linha de transmissão</label><textarea data-key="transmission" style="min-height:122px" placeholder="O que mudou depois do último salto? Quem ficou para trás?"></textarea></div></div>
+    </section>
+    <footer class="footer"><span>WEBBOUND / REALITIES ARE FRAGILE</span><span>LOCAL NODE // AUTO-CALCULATED</span></footer>
+  </main>
+  <script>
+    const skills = [
+      ["Acrobacia","AGI"],["Atletismo","FOR"],["Combate","FOR / AGI"],["Pontaria","AGI"],
+      ["Furtividade","AGI"],["Tecnologia","INT"],["Investigação","INT"],["Medicina","INT"],
+      ["Conhecimento","INT"],["Percepção","INS"],["Sobrevivência","INS"],["Sentido de perigo","INS"],
+      ["Empatia","INS / PRE"],["Influência","PRE"],["Intimidação","PRE / FOR"],["Vontade","INS / PRE"],
+      ["Dimensional","INT / INS"],["Prestidigitação","AGI"]
+    ];
+    const conditions = ["Atordoado","Caído","Cego","Desorientado","Enredado","Envenenado","Sangrando","Com medo","Inconsciente"];
+    const defaultState = {
+      fields:{}, attrs:{FOR:2,AGI:3,VIG:3,INT:2,INS:2,PRE:2}, skills:{}, notes:{}, conditions:{}, rows:[{category:"Poder",name:"",note:""}]
+    };
+    let state = JSON.parse(localStorage.getItem("webbound-character-sheet") || "null") || structuredClone(defaultState);
+    const $ = (s,root=document) => root.querySelector(s);
+    const $$ = (s,root=document) => [...root.querySelectorAll(s)];
+    const mod = v => ({1:-1,2:0,3:1,4:2,5:3,6:4}[Math.max(1,Math.min(6,Number(v)||1))] ?? 0);
+    function save(silent=false) {
+      localStorage.setItem("webbound-character-sheet", JSON.stringify(state));
+      if (!silent) { $("#save-status").textContent = "SIGNAL SAVED / LOCAL NODE"; setTimeout(() => $("#save-status").textContent = "SIGNAL STABLE / LOCAL SAVE", 1400); }
+    }
+    function renderFields() {
+      $$("[data-key]").forEach(el => {
+        const key = el.dataset.key;
+        if (document.activeElement !== el && state.fields[key] !== undefined) el.value = state.fields[key];
+        el.addEventListener("input", () => { state.fields[key] = el.value; save(true); });
+      });
+      $$("[data-attr]").forEach(el => { el.value = state.attrs[el.dataset.attr] ?? el.value; });
+    }
+    function renderSkills() {
+      $("#skills-body").innerHTML = skills.map(([name,attr]) => {
+        const key = name.replace(/\s/g,"_");
+        const g = state.skills[key] ?? 0;
+        const base = attr.split(" / ")[0];
+        const total = mod(state.attrs[base]) + Number(g || 0);
+        return `<tr><td>${name}<div style="color:var(--muted);font-size:9px">${attr}</div></td><td><input type="number" min="0" max="4" data-skill="${key}" value="${g}"></td><td style="color:var(--cyan);font-weight:bold">${total >= 0 ? "+" : ""}${total}</td><td><input data-note="${key}" placeholder="—" value="${state.notes[key] || ""}"></td></tr>`;
+      }).join("");
+      $$("[data-skill]").forEach(el => el.addEventListener("input", () => { state.skills[el.dataset.skill] = el.value; save(true); renderSkills(); }));
+      $$("[data-note]").forEach(el => el.addEventListener("input", () => { state.notes[el.dataset.note] = el.value; save(true); }));
+    }
+    function renderConditions() {
+      $("#conditions-grid").innerHTML = conditions.map(c => `<label class="check"><input type="checkbox" data-condition="${c}" ${state.conditions[c] ? "checked" : ""}>${c}</label>`).join("");
+      $$("[data-condition]").forEach(el => el.addEventListener("change", () => { state.conditions[el.dataset.condition] = el.checked; save(true); }));
+    }
+    function renderRows() {
+      $("#loadout-list").innerHTML = state.rows.map((row,i) => `<div class="row"><select data-row-category="${i}"><option ${row.category==="Poder"?"selected":""}>Poder</option><option ${row.category==="Técnica"?"selected":""}>Técnica</option><option ${row.category==="Equipamento"?"selected":""}>Equipamento</option><option ${row.category==="Outro"?"selected":""}>Outro</option></select><input data-row-name="${i}" placeholder="Nome do registro" value="${row.name || ""}"><input data-row-note="${i}" placeholder="custo / observação" value="${row.note || ""}"><button data-row-remove="${i}" aria-label="Remover registro">×</button></div>`).join("");
+      $$("[data-row-category]").forEach(el => el.addEventListener("change", () => { state.rows[el.dataset.rowCategory].category = el.value; save(true); }));
+      $$("[data-row-name]").forEach(el => el.addEventListener("input", () => { state.rows[el.dataset.rowName].name = el.value; save(true); }));
+      $$("[data-row-note]").forEach(el => el.addEventListener("input", () => { state.rows[el.dataset.rowNote].note = el.value; save(true); }));
+      $$("[data-row-remove]").forEach(el => el.addEventListener("click", () => { state.rows.splice(Number(el.dataset.rowRemove),1); if (!state.rows.length) state.rows.push({category:"Poder",name:"",note:""}); save(true); renderRows(); }));
+    }
+    function updateDerived() {
+      $$("[data-attr]").forEach(el => { const value = Math.max(1,Math.min(6,Number(el.value)||1)); state.attrs[el.dataset.attr] = value; $(`[data-mod="${el.dataset.attr}"]`).textContent = `${mod(value)>=0?"+":""}${mod(value)} MOD`; });
+      const a=state.attrs, d=Number(state.fields.degree || 1) || 1;
+      const derived={pv:12+a.VIG*2+d*2,en:6+a.INS+d*2,def:10+a.AGI,initiative:a.AGI+a.INS,mobility:6+a.AGI,physical:10+a.VIG,mental:10+a.INS,social:10+a.PRE,load:5+a.FOR,recovery:1+a.VIG};
+      Object.entries(derived).forEach(([key,value]) => { const el=$(`[data-derived="${key}"]`); if (el) el.textContent=value; });
+      save(true); renderSkills();
+    }
+    function hydrate() {
+      renderFields(); renderSkills(); renderConditions(); renderRows();
+      $$("[data-attr]").forEach(el => el.addEventListener("input", updateDerived));
+      const degree=$('[data-key="degree"]'); if (degree) degree.addEventListener("input", updateDerived);
+      updateDerived();
+    }
+    $$(".nav button").forEach(btn => btn.addEventListener("click", () => document.getElementById(btn.dataset.jump)?.scrollIntoView({behavior:"smooth"})));
+    $("#add-row").addEventListener("click", () => { state.rows.push({category:"Poder",name:"",note:""}); renderRows(); save(true); });
+    $("#save").addEventListener("click", () => save(false));
+    $("#print").addEventListener("click", () => window.print());
+    $("#clear").addEventListener("click", () => { if (confirm("Limpar todos os dados desta ficha?")) { localStorage.removeItem("webbound-character-sheet"); location.reload(); } });
+    hydrate();
+  </script>
+</body>
+</html>

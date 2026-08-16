@@ -1,0 +1,20 @@
+WEBBOUND // FICHA DE PERSONAGEM
+
+Como usar:
+1. Extraia todos os arquivos deste pacote para uma pasta.
+2. Abra o arquivo "index.html" no navegador.
+3. Preencha a ficha. Ela salva automaticamente no armazenamento local do navegador.
+
+Recursos:
+- Cálculo automático de modificadores, PV, EN, Defesa, Iniciativa, Mobilidade,
+  Resistências, Carga e Recuperação.
+- Salvamento local sem servidor.
+- Botão para imprimir ou salvar como PDF pelo navegador.
+- Funciona sem Replit e sem instalação.
+
+Importante:
+- Os dados ficam salvos apenas neste navegador e neste dispositivo.
+- Para levar a ficha para outro computador, use a mesma máquina/navegador ou
+  preencha uma nova cópia.
+- A imagem "webbound-identity.jpg" faz parte do pacote e deve permanecer na
+  mesma pasta do "index.html".

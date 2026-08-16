@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "z5gs0UMwjlWrQJAVnpj7o"
+uri = "file://exports/webbound-character-sheet.zip"
+type = "unspecified"
+title = "WEBBOUND — Ficha editável independente"
+description = "Pacote ZIP com a ficha WEBBOUND em HTML, salvamento local automático, cálculos derivados, impressão/PDF e a identidade visual incluída. Abra index.html após extrair os arquivos."
